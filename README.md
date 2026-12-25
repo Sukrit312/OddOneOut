@@ -31,3 +31,13 @@ Useful Gradle tasks and flags:
 
 Note that most tasks that are not specific to a single project can be run with `name:` prefix, where the `name` should be replaced with the ID of a specific project.
 For example, `core:clean` removes `build` folder only from the `core` project.
+
+## Running (Fallback for Windows)
+If `gradlew.bat` does not work or is empty on another PC, run the Gradle wrapper JAR directly from the project root:
+
+```bat
+java -jar gradle\wrapper\gradle-wrapper.jar lwjgl3:run --console=plain
+```
+Notes:
+- Requires JDK (tested with JDK 21) and internet access on the first run to download dependencies.
+- Ported from the web/JS version of OddOneOut using libGDX (`core` + `lwjgl3`).
