@@ -2,6 +2,7 @@ package io.github.some_example_name;
 
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.Color;
@@ -23,7 +24,7 @@ import java.util.Set;
 public class OddOneOutGame extends ApplicationAdapter {
     private static final float WORLD_W = 1280f;
     private static final float WORLD_H = 720f;
-    private static final boolean DEBUG_HITBOX = false;
+    private static final boolean DEBUG_HITBOX = false; // เปลี่ยนเป็น true เพื่อดูกรอบปุ่มสีแดง
 
     private enum State { MENU, SPINNING, PLAYING, REVEAL, SUMMARY }
     private enum Mode { TEN_ROUNDS, ENDLESS }
@@ -104,7 +105,9 @@ public class OddOneOutGame extends ApplicationAdapter {
         if (bgm != null) {
             bgm.setLooping(true);
             bgm.setVolume(0.38f);
-            bgm.play();
+            if (!soundMuted) {
+                bgm.play();
+            }
         }
 
         clickSfx = loadSoundSafe("assetsclick.wav", "click.wav");
@@ -140,8 +143,8 @@ public class OddOneOutGame extends ApplicationAdapter {
         }
     }
 
-    private void toggleMute() {
-        soundMuted = !soundMuted;
+    private void setMuted(boolean muted) {
+        soundMuted = muted;
         if (bgm != null) {
             if (soundMuted) {
                 bgm.pause();
@@ -149,6 +152,10 @@ public class OddOneOutGame extends ApplicationAdapter {
                 bgm.play();
             }
         }
+    }
+
+    private void toggleMute() {
+        setMuted(!soundMuted);
     }
 
     private void recalcLayout() {
@@ -176,13 +183,15 @@ public class OddOneOutGame extends ApplicationAdapter {
         float rw = menuImgRect.width;
         float rh = menuImgRect.height;
 
-        btnMute.set(rx + rw * 0.625f, ry + rh * 0.785f, rw * 0.055f, rh * 0.085f);
+        // ครอบตรงข้อความ SOUND: ON / SOUND: OFF มุมขวาบนของจอ
+        btnMute.set(WORLD_W - 220f, WORLD_H - 68f, 204f, 56f);
 
-        float modeY = ry + rh * 0.195f;
-        float modeH = rh * 0.062f;
-        btnMode10.set(rx + rw * 0.342f, modeY, rw * 0.130f, modeH);
-        btnModeEndless.set(rx + rw * 0.478f, modeY, rw * 0.125f, modeH);
-        btnStart.set(rx + rw * 0.342f, ry + rh * 0.115f, rw * 0.260f, rh * 0.072f);
+        // ปุ่มเลือกโหมดและปุ่มเริ่มเกม
+        float modeY = ry + rh * 0.185f;
+        float modeH = rh * 0.095f;
+        btnMode10.set(rx + rw * 0.24f, modeY, rw * 0.25f, modeH);
+        btnModeEndless.set(rx + rw * 0.51f, modeY, rw * 0.25f, modeH);
+        btnStart.set(rx + rw * 0.36f, ry + rh * 0.065f, rw * 0.28f, rh * 0.105f);
 
         int cols = 3;
         float gap = 22f;
@@ -371,6 +380,11 @@ public class OddOneOutGame extends ApplicationAdapter {
     }
 
     private void handleInput() {
+        // คีย์ลัด M สำหรับเปิด/ปิดเสียง
+        if (Gdx.input.isKeyJustPressed(Input.Keys.M)) {
+            toggleMute();
+        }
+
         if (!Gdx.input.justTouched()) return;
         touchWorld.set(Gdx.input.getX(), Gdx.input.getY());
         viewport.unproject(touchWorld);
